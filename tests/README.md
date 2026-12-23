@@ -124,6 +124,12 @@ Runs a configurable number of inference passes through the async queue using ded
 ./yolo_test <model.onnx> [--runs N] [--warmup N] [--batch N] [--imgsz N] [--in-flight N]
 ```
 
+### `queue_test` — Runtime queues vs. threads
+
+No model file needed. Reloads the models 200 times while host threads come and go, enqueues from 100 threads alive at once, runs 64 replicas, checks that 24 writers and 24 replicas lose no request, and reads 900 outputs late. Run one case with `./queue_test reload|inputs|outputs|contention|backlog`.
+
+---
+
 ### `lifecycle_test` — Runtime lifecycle correctness
 
 Verifies that the runtime can be torn down and re-initialized an arbitrary number of times without state corruption. Tests that do not require a model:
