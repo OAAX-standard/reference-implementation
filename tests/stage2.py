@@ -246,6 +246,19 @@ def run_lifecycle_test(spec: ModelSpec | None = None) -> bool:
     return False
 
 
+def run_queue_test() -> bool:
+    binary = _bin("queue_test")
+    if not binary.exists():
+        print(f"  queue_test not found at {binary}")
+        return False
+    text = run_process([str(binary)], cwd=binary.parent, env=_make_env(), timeout=300)
+    if text and "All tests passed" in text:
+        print("  queue_test: PASS")
+        return True
+    print(f"  queue_test: FAIL\n{(text or '')[-4000:]}")
+    return False
+
+
 def run_multi_model_test(spec: ModelSpec) -> bool:
     binary = multi_model_test_path()
     if not binary.exists():
@@ -432,6 +445,8 @@ def main() -> None:
                 cpp_failures.append("simple_test")
             if not run_lifecycle_test():
                 cpp_failures.append("lifecycle_test")
+            if not run_queue_test():
+                cpp_failures.append("queue_test")
 
             header("Step 1b: C++ unit tests — YOLO models")
             for spec in yolo_specs:

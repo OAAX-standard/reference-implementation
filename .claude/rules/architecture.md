@@ -10,7 +10,7 @@ Any change to the config keys read via `config_get()` in `runtime_core.cpp` MUST
 
 ## Threading
 
-Inference runs on replica worker threads — N replicas per model, spawned by `runtime_load_models()` (N from the `perf_mode` CPU budget or the `num_replicas` override; ONNX Runtime inter-op threads are fixed at 1). Input arrives via `moodycamel::ConcurrentQueue`, workers wake via semaphore, output is returned via a second queue. Do not add synchronous inference paths that bypass this model.
+Inference runs on replica worker threads — N replicas per model, spawned by `runtime_load_models()` (N from the `perf_mode` CPU budget or the `num_replicas` override; ONNX Runtime inter-op threads are fixed at 1). Input arrives via a `SharedQueue` (`shared_queue.hpp`; do not replace it with a lock-free queue, see its comment), workers wake via semaphore, output is returned via a second queue. Do not add synchronous inference paths that bypass this model.
 
 ## Dependencies
 

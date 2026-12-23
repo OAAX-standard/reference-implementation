@@ -60,7 +60,7 @@ ONNX Model → [Conversion Toolchain] → Optimized ONNX → [Runtime Library] �
 - `logger.py`: JSON-based logging that records each conversion step
 
 **Runtime Library** (`runtime-library/src/`):
-- `runtime_core.cpp`: Implements the 9-function C API; manages ONNX Runtime sessions (N replicas per model), their worker threads, and two lock-free queues (input/output) via `moodycamel::ConcurrentQueue`
+- `runtime_core.cpp`: Implements the 9-function C API; manages ONNX Runtime sessions (N replicas per model), their worker threads, and two bounded mutex-guarded queues (input/output, `shared_queue.hpp`)
 - `runtime_utils.cpp`: Type mapping between the internal `tensor_data_type` enum and ONNX element types; spdlog initialization
 
 ### C API (`runtime-library/include/oaax_runtime.h`)
@@ -82,7 +82,7 @@ const char *runtime_get_info(void);
 ### Threading Model
 
 - `runtime_load_models()` spawns N replica worker threads per model (N from the `perf_mode` CPU budget, or the `num_replicas` override). ONNX Runtime inter-op threads are fixed at 1; throughput scales via replicas.
-- `runtime_enqueue_input()` pushes to a lock-free queue; a worker wakes via semaphore, runs its session replica, and pushes output.
+- `runtime_enqueue_input()` pushes to the model's input queue; a worker wakes via semaphore, runs its session replica, and pushes output.
 - `runtime_retrieve_output()` pops output (blocking up to `timeout_ms`; pass `timeout_ms=0` to poll non-blocking).
 
 ### Cross-Compilation

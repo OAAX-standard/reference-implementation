@@ -1,3 +1,8 @@
+# Version 2.0.1 (unreleased)
+- Fixed: outputs silently dropped, and `runtime_enqueue_input` failing with `input queue full` on an almost empty queue. Every thread that used a queue kept its own part of a fixed pool: never released on aarch64, so a host that reloaded models lost all outputs after some reloads; on any platform more than 32 such threads alive at once exhausted it.
+- Fixed: under many concurrent requests an accepted input could stay unprocessed, so its output never arrived.
+- Both queues are now mutex-guarded FIFOs: the limit is only the number of queued items (1,024, as before), and a dropped output is logged.
+
 # Version 2.0.0 (2026-10-30)
 - Introduced OAAX v2 API (`oaax_runtime.h`): replaces the v1 9-function API with a richer interface supporting multi-model loading, per-model config, structured status codes, and a `runtime_get_info()` diagnostic call.
 - Removed deprecated v1 header (`runtime_core.hpp`).
