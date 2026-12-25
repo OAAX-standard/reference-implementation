@@ -115,8 +115,6 @@ uv run python tests/stage2.py --runs 300 --csv results.csv # runtime benchmarks
 
 C++ tests: `bash tests/runtime/build-tests.sh` then run binaries from `tests/runtime/build/` with `LD_LIBRARY_PATH=.`.
 
-> `uv sync` may fail on `onnxsim` (broken sdist metadata). Fix: `pip3 download onnxsim --no-deps -d /tmp/w && uv pip install /tmp/w/onnxsim-*.whl`
-
 ## Git Workflow
 
 - **Commit** freely after every logical set of changes — no need to ask. Always sign off commits (`git commit -s`) and include Claude as co-author. The sign-off MUST exactly match the commit author's `git config user.name`/`user.email` — never a placeholder or a different identity — or the DCO check fails (see `.claude/rules/git-signoff.md`). Every commit message must end with:
