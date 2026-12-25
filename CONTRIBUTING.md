@@ -59,22 +59,6 @@ uv run python tests/stage1.py          # conversion tests + model simplification
 uv run python tests/stage2.py --csv results.csv  # runtime benchmarks
 ```
 
-## Known issues
-
-**`uv sync` fails on `onnxsim`** with a metadata error on some platforms. Fix:
-
-```bash
-pip3 download onnxsim --no-deps -d /tmp/w
-uv pip install /tmp/w/onnxsim-*.whl
-```
-
-**`onnxsim` has no arm64 wheel.** On arm64 machines, omit `--extra integration` and install only what you need:
-
-```bash
-uv sync
-uv pip install "numpy>=1.21" "onnxruntime>=1.16" "pytest>=7.0"
-```
-
 ## Git hooks
 
 Install the pre-commit hooks once per clone — this includes a `commit-msg` guard
