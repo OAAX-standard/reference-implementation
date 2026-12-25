@@ -75,7 +75,7 @@ Batch-4 variants (`test_b4_*`) repeat the above for batch size 4 (`yolo11n_b4`, 
 
 ### `stage1.py` — End-to-end conversion pipeline
 
-Runs the full conversion suite: downloads YOLO models via Ultralytics, converts each to a simplified ONNX, then runs the pytest suites above. Populates `tests/test_models/simplified/` for use by `stage2.py`.
+Runs the full conversion suite: downloads YOLO models via Ultralytics (AGPL-3.0, optional test-time dependency, see `THIRD_PARTY_NOTICES.txt`; never commit the downloaded `.pt` or exported `.onnx` files), converts each to a simplified ONNX, then runs the pytest suites above. Populates `tests/test_models/simplified/` for use by `stage2.py`.
 
 ```bash
 uv run python tests/stage1.py
@@ -123,6 +123,12 @@ Runs a configurable number of inference passes through the async queue using ded
 ```
 ./yolo_test <model.onnx> [--runs N] [--warmup N] [--batch N] [--imgsz N] [--in-flight N]
 ```
+
+### `queue_test` — Runtime queues vs. threads
+
+No model file needed. Reloads the models 200 times while host threads come and go, enqueues from 100 threads alive at once, runs 64 replicas, checks that 24 writers and 24 replicas lose no request, and reads 900 outputs late. Run one case with `./queue_test reload|inputs|outputs|contention|backlog`.
+
+---
 
 ### `lifecycle_test` — Runtime lifecycle correctness
 
