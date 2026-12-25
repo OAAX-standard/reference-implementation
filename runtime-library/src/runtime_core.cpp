@@ -47,9 +47,9 @@ static inline int sem_timedwait_ms(sem_t* s, int ms) {
 #include <onnxruntime_cxx_api.h>
 #include <spdlog/spdlog.h>
 
-#include "concurrentqueue.h"
 #include "oaax_runtime.h"
 #include "runtime_utils.hpp"
+#include "shared_queue.hpp"
 
 // ─── Internal helpers ────────────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ struct ModelState {
     std::vector<std::unique_ptr<Ort::Session>> sessions;
     std::vector<std::string> input_names;
     std::vector<std::string> output_names;
-    moodycamel::ConcurrentQueue<Tensors*> input_queue;
+    SharedQueue<Tensors*> input_queue;
     sem_t input_sem;
     std::atomic<bool> stop{false};
     std::vector<std::thread> worker_threads;
@@ -92,7 +92,7 @@ static std::vector<ModelState*> g_models;
 static std::atomic<bool> g_initialized{false};
 static std::atomic<bool> g_models_loaded{false};
 
-static moodycamel::ConcurrentQueue<OutputItem> g_output_queue;
+static SharedQueue<OutputItem> g_output_queue;
 static sem_t g_output_sem;
 // Guards sem_destroy: g_output_sem only exists between a successful sem_init in
 // runtime_load_models and its destruction. Destroying it twice (or before any
@@ -232,10 +232,13 @@ static void worker_loop(int model_id, Ort::Session* session) {
 
             Tensors* output = build_output(model_id, ort_outputs, request_id);
             if (output) {
-                if (g_output_queue.try_enqueue({model_id, output}))
+                if (g_output_queue.try_enqueue({model_id, output})) {
                     sem_post(&g_output_sem);
-                else
+                } else {
+                    g_logger->error("[model {}] Output queue full; result dropped for request {}", model_id,
+                                    request_id);
                     deep_free_tensors(output);
+                }
             } else {
                 g_logger->error("[model {}] build_output returned null (OOM); result dropped for request {}", model_id,
                                 request_id);
